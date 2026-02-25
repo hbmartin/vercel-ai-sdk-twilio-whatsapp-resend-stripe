@@ -1,0 +1,493 @@
+rules:
+  # ─── Category 1: Code Convention Enforcement ──────────────────────────
+
+  - id: no-bare-new-error
+    patterns:
+      - pattern: new Error(...)
+      - pattern-not-inside: "$X instanceof Error ? $X : new Error(String($Y))"
+    message: >-
+      Use a domain-specific error class (e.g. AppError, ValidationError,
+      InternalError) instead of bare `new Error()`.
+      Import from @/modules/kernel/domain/errors.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /modules/
+      exclude:
+        - "**/*.test.*"
+        - "**/*.spec.*"
+        - "**/__tests__/**"
+        - /modules/kernel/observability/
+        - /modules/kernel/domain/assert-never.ts
+
+  - id: no-console-in-modules
+    pattern-either:
+      - pattern: console.log(...)
+      - pattern: console.warn(...)
+      - pattern: console.error(...)
+      - pattern: console.info(...)
+      - pattern: console.debug(...)
+    message: >-
+      Use `createLogger` from @/modules/kernel/observability instead of
+      console methods in module code.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /modules/
+      exclude:
+        - /modules/kernel/observability/
+
+  - id: no-process-env-outside-config
+    pattern: process.env
+    message: >-
+      Access environment variables through typed config modules, not
+      directly via `process.env`.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /modules/
+      exclude:
+        - "**/config/**"
+        - "**/config.*"
+
+  - id: no-parameters-typeof
+    pattern-regex: "Parameters<typeof\\s"
+    message: >-
+      Avoid `Parameters<typeof ...>`. Prefer destructuring or a param
+      object type. Only allowed in test files.
+    languages: [typescript]
+    severity: WARNING
+    paths:
+      exclude:
+        - "**/*.test.*"
+        - "**/*.spec.*"
+        - "**/__tests__/**"
+
+  - id: no-or-for-defaults-in-composition
+    pattern: $OVERRIDES.$FIELD || $DEFAULT
+    message: >-
+      Use nullish coalescing (`??`) instead of logical OR (`||`) for
+      override defaults. `||` treats empty strings, 0, and false as falsy.
+    languages: [typescript]
+    severity: WARNING
+    paths:
+      include:
+        - /app/composition/
+
+  - id: no-date-now
+    pattern: Date.now()
+    message: >-
+      Never use Date.now() directly. Inject a Clock port instead so that
+      time is controllable in tests and consistent across the codebase.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /modules/*/domain/
+        - /modules/*/application/
+
+  - id: no-as-any
+    pattern-regex: "\\bas\\s+any\\b"
+    message: >-
+      Avoid `as any` type assertions. They hide potential runtime crashes
+      from the compiler. Use narrowing, exhaustive matching, or refined
+      input types instead.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /modules/
+      exclude:
+        - "**/*.test.*"
+        - "**/*.spec.*"
+        - "**/__tests__/**"
+        - /modules/kernel/observability/
+
+  - id: no-explicit-any-annotation
+    pattern-regex: ":\\s*any\\b"
+    message: >-
+      Avoid explicit `any` type annotations. Use specific types, generics,
+      or `unknown` instead.
+    languages: [typescript]
+    severity: WARNING
+    paths:
+      include:
+        - /modules/*/domain/
+        - /modules/*/application/
+      exclude:
+        - "**/*.test.*"
+        - "**/*.spec.*"
+        - "**/__tests__/**"
+
+  - id: admin-action-requires-auth-wrapper
+    patterns:
+      - pattern-either:
+          - pattern: export async function $FUNC(...) { ... }
+          - pattern: export const $FUNC = async (...) => { ... }
+          - pattern: export const $FUNC = async function (...) { ... }
+      - pattern-not: |
+          export async function $FUNC(...) {
+            ...
+            withAdminAction(...)
+            ...
+          }
+      - pattern-not: |
+          export const $FUNC = async (...) => {
+            ...
+            withAdminAction(...)
+            ...
+          }
+      - pattern-not: |
+          export const $FUNC = async function (...) {
+            ...
+            withAdminAction(...)
+            ...
+          }
+      - pattern-not: |
+          export async function $FUNC(...) {
+            ...
+            const $AUTH = await assertAdminAuth(...);
+            ...
+            if (!$AUTH.authorized) {
+              ...
+              return ...;
+              ...
+            }
+            ...
+          }
+      - pattern-not: |
+          export async function $FUNC(...) {
+            ...
+            const $AUTH = await assertAdminAuth(...);
+            ...
+            if (!$AUTH.authorized) {
+              ...
+              throw ...;
+              ...
+            }
+            ...
+          }
+      - pattern-not: |
+          export async function $FUNC(...) {
+            ...
+            const $AUTH = await assertAdminAuth(...);
+            ...
+            if ($AUTH.authorized === false) {
+              ...
+              return ...;
+              ...
+            }
+            ...
+          }
+      - pattern-not: |
+          export async function $FUNC(...) {
+            ...
+            const $AUTH = await assertAdminAuth(...);
+            ...
+            if ($AUTH.authorized === false) {
+              ...
+              throw ...;
+              ...
+            }
+            ...
+          }
+      - pattern-not: |
+          export const $FUNC = async (...) => {
+            ...
+            const $AUTH = await assertAdminAuth(...);
+            ...
+            if (!$AUTH.authorized) {
+              ...
+              return ...;
+              ...
+            }
+            ...
+          }
+      - pattern-not: |
+          export const $FUNC = async (...) => {
+            ...
+            const $AUTH = await assertAdminAuth(...);
+            ...
+            if (!$AUTH.authorized) {
+              ...
+              throw ...;
+              ...
+            }
+            ...
+          }
+      - pattern-not: |
+          export const $FUNC = async (...) => {
+            ...
+            const $AUTH = await assertAdminAuth(...);
+            ...
+            if ($AUTH.authorized === false) {
+              ...
+              return ...;
+              ...
+            }
+            ...
+          }
+      - pattern-not: |
+          export const $FUNC = async (...) => {
+            ...
+            const $AUTH = await assertAdminAuth(...);
+            ...
+            if ($AUTH.authorized === false) {
+              ...
+              throw ...;
+              ...
+            }
+            ...
+          }
+      - pattern-not: |
+          export const $FUNC = async function (...) {
+            ...
+            const $AUTH = await assertAdminAuth(...);
+            ...
+            if (!$AUTH.authorized) {
+              ...
+              return ...;
+              ...
+            }
+            ...
+          }
+      - pattern-not: |
+          export const $FUNC = async function (...) {
+            ...
+            const $AUTH = await assertAdminAuth(...);
+            ...
+            if (!$AUTH.authorized) {
+              ...
+              throw ...;
+              ...
+            }
+            ...
+          }
+      - pattern-not: |
+          export const $FUNC = async function (...) {
+            ...
+            const $AUTH = await assertAdminAuth(...);
+            ...
+            if ($AUTH.authorized === false) {
+              ...
+              return ...;
+              ...
+            }
+            ...
+          }
+      - pattern-not: |
+          export const $FUNC = async function (...) {
+            ...
+            const $AUTH = await assertAdminAuth(...);
+            ...
+            if ($AUTH.authorized === false) {
+              ...
+              throw ...;
+              ...
+            }
+            ...
+          }
+    message: >-
+      Admin server actions must use `withAdminAction()` or
+      `assertAdminAuth()` with an explicit forbidden-path return.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /app/admin/actions/
+      exclude:
+        - /app/admin/actions/auth-utils.ts
+        - /app/admin/actions/utilities/
+        - /app/admin/actions/**/*helpers.ts
+        - /app/admin/actions/set-last-page.ts
+
+  # ─── Category 2: Layer Boundary Enforcement ───────────────────────────
+
+  - id: domain-no-infrastructure-import
+    pattern-regex: "from\\s+['\"].*infrastructure"
+    message: >-
+      Domain layer must not import from infrastructure. Define
+      ports/interfaces in the domain and implement them in infrastructure.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /modules/*/domain/
+
+  - id: domain-no-transport-import
+    pattern-regex: "from\\s+['\"].*transport"
+    message: >-
+      Domain layer must not import from transport. Domain code should
+      have no knowledge of HTTP or API concerns.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /modules/*/domain/
+
+  - id: domain-no-nextjs-import
+    pattern-regex: "from\\s+['\"]@?next/"
+    message: >-
+      Domain layer must not import from Next.js. Domain code should be
+      framework-agnostic.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /modules/*/domain/
+
+  - id: application-no-nextjs-import
+    pattern-regex: "from\\s+['\"]@?next/"
+    message: >-
+      Application layer must not import from Next.js. Application code
+      should be framework-agnostic, just like domain code.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /modules/*/application/
+
+  - id: no-drizzle-in-domain-or-application
+    pattern-regex: "from\\s+['\"](?:drizzle-orm|@/lib/db)"
+    message: >-
+      Domain and application layers must not import from drizzle-orm or
+      @/lib/db. Database access belongs in the infrastructure layer behind
+      repository ports.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /modules/*/domain/
+        - /modules/*/application/
+
+  - id: domain-no-application-import
+    pattern-regex: "from\\s+['\"].*application"
+    message: >-
+      Domain layer must not import from application layer. Domain should
+      be pure business logic with no knowledge of orchestration concerns.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /modules/*/domain/
+
+  - id: no-barrel-infrastructure-export
+    pattern-regex: "export\\s+.*from\\s+['\"].*infrastructure"
+    message: >-
+      Module barrels (index.ts) should not re-export from infrastructure.
+      Expose domain types and ports instead to prevent coupling other
+      modules to infrastructure details.
+    languages: [typescript]
+    severity: WARNING
+    paths:
+      include:
+        - /modules/*/index.ts
+      exclude:
+        - /modules/kernel/observability/
+
+  - id: application-no-infrastructure-import
+    pattern-regex: "from\\s+['\"].*infrastructure"
+    message: >-
+      Application layer must not import from infrastructure directly.
+      Use ports/interfaces and inject adapters via the composition root.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /modules/*/application/
+
+  - id: server-action-sync-export
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              "use server";
+              ...
+          - pattern-inside: |
+              'use server';
+              ...
+      - pattern-either:
+          - pattern: export function $NAME(...) { ... }
+          - pattern: export const $NAME = (...) => ...
+          - pattern: export const $NAME = function(...) { ... }
+      - pattern-not: export async function $NAME(...) { ... }
+      - pattern-not: export const $NAME = async (...) => ...
+      - pattern-not: export const $NAME = async function(...) { ... }
+    message: >-
+      Server action files ("use server") must only export async functions.
+      Make this function async or move it to a non-server module.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /app/**/actions/
+        - /app/**/actions.*
+      exclude:
+        - /app/**/actions/utilities/
+        - /app/**/actions/**/*helpers.ts
+  # ─── Category 3: External SDK Boundary Enforcement ────────────────────
+
+  - id: no-stripe-sdk-in-domain-or-application
+    pattern-regex: "import\\s+(?!type\\s).*from\\s+['\"]stripe['\"]"
+    message: >-
+      Domain and application layers must not have runtime imports from
+      Stripe. Use `import type` for type-only references and define
+      ports for Stripe operations.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /modules/*/domain/
+        - /modules/*/application/
+
+  - id: no-twilio-sdk-in-domain
+    pattern-regex: "from\\s+['\"]twilio"
+    message: >-
+      Domain layer must not import from the Twilio SDK. Wrap Twilio
+      access behind an adapter in the infrastructure layer.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /modules/*/domain/
+
+  - id: no-twilio-sdk-in-application
+    pattern-regex: "from\\s+['\"]twilio"
+    message: >-
+      Application layer must not import from the Twilio SDK. Wrap Twilio
+      access behind an adapter in the infrastructure layer.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /modules/*/application/
+
+  - id: no-mongodb-sdk-in-domain-or-application
+    pattern-regex: "from\\s+['\"]mongodb['\"]"
+    message: >-
+      Domain and application layers must not import from the MongoDB SDK.
+      Database access belongs in the infrastructure layer behind repository ports.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /modules/*/domain/
+        - /modules/*/application/
+
+  - id: mongodb-sdk-confined-to-kernel-onboarding
+    pattern-regex: "from\\s+['\"]mongodb['\"]"
+    message: >-
+      The mongodb SDK should only be used within the kernel and
+      onboarding-simulation modules' infrastructure. Access MongoDB
+      through kernel's shared client and confine direct SDK usage to
+      repository adapters.
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - /modules/
+      exclude:
+        - /modules/kernel/
+        - /modules/onboarding-simulation/infrastructure/

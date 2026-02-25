@@ -1,0 +1,1 @@
+ALTER TABLE "MembershipInvite" ADD COLUMN "trialDaysOverride" integer;

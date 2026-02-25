@@ -1,0 +1,12 @@
+export const MAX_CANDIDATES_PER_QUEUE = 3;
+export const MAX_CONSENT_REQUESTS_PER_RECIPIENT_PER_WEEK = 2;
+export const CONSENT_WHATSAPP_TIMEOUT_HOURS = 24;
+export const MAX_FOLLOW_UP_ATTEMPTS = 3;
+export const FOLLOW_UP_INTERVALS_HOURS = [24, 72, 168] as const;
+export const CONNECTION_CHECK_FOLLOW_UP_INTERVALS_HOURS = [48, 96] as const;
+export const FEEDBACK_FOLLOW_UP_INTERVALS_HOURS = [72, 168] as const;
+export const FEEDBACK_DELAY_HOURS = 72;
+export const CONNECTION_CHECK_DELAY_HOURS = 24;
+export const SEND_WINDOW_START_HOUR = 9;
+export const SEND_WINDOW_END_HOUR = 21;
+export const SEND_WINDOW_TIMEZONE = "America/Los_Angeles";

@@ -1,0 +1,3 @@
+CREATE INDEX "MembershipSubscription_inviteId_idx" ON "MembershipSubscription" USING btree ("inviteId");--> statement-breakpoint
+CREATE INDEX "MembershipSubscription_inviteId_updatedAt_idx" ON "MembershipSubscription" USING btree ("inviteId","updatedAt");--> statement-breakpoint
+CREATE INDEX "MembershipSubscription_userId_updatedAt_idx" ON "MembershipSubscription" USING btree ("userId","updatedAt");

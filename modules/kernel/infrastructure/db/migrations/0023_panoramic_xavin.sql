@@ -1,0 +1,2 @@
+ALTER TABLE "IntroductionConsentWorkflow" ADD COLUMN "requesterFeedbackSubmittedAt" timestamp;--> statement-breakpoint
+ALTER TABLE "IntroductionConsentWorkflow" ADD COLUMN "targetFeedbackSubmittedAt" timestamp;

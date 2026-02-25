@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "IntroductionFollowUpTask_workflow_participant_taskType_unique" ON "IntroductionFollowUpTask" USING btree ("workflowId","participantUserId","taskType");
